@@ -12,3 +12,14 @@ test("supported PNG signature accepted",async()=>assert.equal(await validateImag
 test("missing value abstains; zero total allowed",()=>{const invoice={invoiceNumber:"SYN-01",supplier:"Synthetic",invoiceDate:"2026-01-01",amount:0,currency:"USD",invoiceType:"Others"};assert.equal(hasUncertainFields(invoice),false);assert.equal(hasUncertainFields({...invoice,amount:null}),true);assert.equal(hasUncertainFields({...invoice,supplier:" "}),true)})
 
 test("actual body size is bounded despite misleading content length", async()=>{const r=new Request("http://localhost",{method:"POST",body:new Uint8Array(MAX_FILE_BYTES+100000),headers:{"content-length":"12","content-type":"multipart/form-data; boundary=x"}});const result=await boundedMultipart(r);assert.ok(result instanceof Response);assert.equal(result.status,413)})
+test("private reviewer disables analytics, third-party error forwarding and remote fonts",async()=>{
+  const {readFileSync}=await import("node:fs")
+  const layout=readFileSync("app/layout.tsx","utf8")
+  const reporter=readFileSync("components/error-reporter.tsx","utf8")
+  const config=readFileSync("next.config.mjs","utf8")
+  assert.doesNotMatch(layout,/@vercel\/analytics|next\/font\/google|<ErrorReporter/)
+  assert.doesNotMatch(reporter,/postMessage\s*\(|window\.addEventListener/)
+  assert.match(config,/ignoreBuildErrors:false/)
+  assert.match(config,/frame-ancestors 'none'/)
+  assert.match(config,/connect-src 'self'/)
+})

@@ -37,7 +37,7 @@ export function InvoiceCard({ invoice, isSelected, onClick, onDelete, hideAction
   const [imageError, setImageError] = useState(false)
 
   const attachment = invoice.invoiceFile?.[0]
-  const thumbnailUrl = attachment?.presignedUrl || attachment?.url
+  const thumbnailUrl = attachment?.presignedUrl
   const fileName = attachment?.name || ""
   const isPdf = fileName.toLowerCase().endsWith(".pdf") || attachment?.mimetype === "application/pdf"
 

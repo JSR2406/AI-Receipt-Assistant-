@@ -4,7 +4,7 @@ export const MAX_FILE_BYTES = 4 * 1024 * 1024
 const MAX_MULTIPART_BYTES = MAX_FILE_BYTES + 64 * 1024
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const
 
-export function reviewerDenied(request: Request, env = process.env): Response | null {
+export function reviewerDenied(request: Request, env: Record<string, string | undefined> = process.env): Response | null {
   const password = env.RECEIPT_REVIEWER_PASSWORD
   if (env.RECEIPT_PRIVATE_REVIEWER !== "1" || !password || !/^[A-Za-z0-9_-]{32,128}$/.test(password)) {
     return Response.json({error: "Private reviewer mode is not configured"}, {status: 503, headers: {"Cache-Control": "no-store"}})

@@ -11,3 +11,7 @@ For synthetic local testing only: use Node >=22.18 and node --test tests/receipt
 - Evaluation: local synthetic gate/header/abstention contract only; actual model, UI integration and load not verified.
 - System design/security: per-user identity, least privilege, CSRF, bounded request-body handling at ingress, audit and abuse controls, attachment quarantine and validation, replay/idempotency required.
 - Deploy: no deploy/merge authorized here. No production readiness claimed.
+
+
+## Dependency/privacy follow-up
+Next/React were upgraded to exact secure versions (Next 16.5.3, React 19.2.8). The subsequent full lock audit also flagged the AI SDK/provider-utils chain, Zod, browserslist/baseline mapping, lodash and source-map-js. Upgraded AI SDK 6.0.356, OpenAI provider 3.0.151, Zod 4.6.7 and compatible dependencies through the lock; final unsuppressed lock audit reported zero known vulnerabilities. The existing optional recognition path remains separately opt-in; no provider was called or evaluated. Removed runtime Vercel analytics and wildcard parent-window error/stack forwarding; replaced remote fonts and added no-store, frame denial, same-origin browser connections and sensor restrictions. Strict TypeScript builds are enforced instead of ignoring errors. No real data, credentials, external provider calls or deployment.
