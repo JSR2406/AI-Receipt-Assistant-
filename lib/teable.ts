@@ -17,7 +17,6 @@ import type {
   IAttachmentNotifyResponse,
   IAttachmentCellValue,
 } from './teable.types';
-import "../temp.ts";
 
 // Re-export types for convenience
 export type * from './teable.types';
@@ -78,8 +77,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: response.statusText }));
-    throw new Error(`Teable API Error [${response.status}]: ${error.message || 'Unknown error'}`);
+    throw new Error(`Teable API Error [${response.status}]`);
   }
 
   if (response.status === 204) {
@@ -364,8 +362,7 @@ export async function uploadAttachmentToRecord(
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: response.statusText }));
-    throw new Error(`Teable API Error [${response.status}]: ${error.message || 'Unknown error'}`);
+    throw new Error(`Teable API Error [${response.status}]`);
   }
 }
 

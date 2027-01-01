@@ -69,6 +69,10 @@ AI-Receipt-Assistant-/
 
 ---
 
+## ⚠️ Private reviewer security status
+
+Shared invoice storage and attachments are disabled pending an isolated owner-scoped data model. The reviewer is fail-closed by default. See [Reviewer safety and release blockers](docs/REVIEWER-SAFETY.md). No production readiness is claimed.
+
 ## 🚀 Getting Started
 
 ```bash
