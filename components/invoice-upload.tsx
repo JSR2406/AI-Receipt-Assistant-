@@ -26,16 +26,16 @@ interface UploadItem {
 
 interface InvoiceUploadProps {
   onRecognized: (data: InvoiceData, file: File) => void
-  onBatchRecognized: (items: { data: InvoiceData; file: File }[]) => void
   isProcessing: boolean
   setIsProcessing: (processing: boolean) => void
 }
 
-export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, setIsProcessing }: InvoiceUploadProps) {
+export function InvoiceUpload({ onRecognized, isProcessing, setIsProcessing }: InvoiceUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const [uploadItems, setUploadItems] = useState<UploadItem[]>([])
   const [overallProgress, setOverallProgress] = useState(0)
+  const [singleError, setSingleError] = useState("")
   const [previewFile, setPreviewFile] = useState<{ src: string; type: "image" | "pdf" } | null>(null)
 
   const processFile = async (item: UploadItem): Promise<UploadItem> => {
@@ -62,6 +62,8 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
 
   const processBatch = async (files: File[]) => {
     if (files.length === 0) return
+    setSingleError("")
+    if (files.length > 10) { setSingleError("Select at most 10 images"); return }
 
     if (files.length === 1) {
       setIsProcessing(true)
@@ -74,11 +76,11 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
           body: formData,
         })
 
-        if (!response.ok) throw new Error("Recognition failed")
+        if (!response.ok) { setSingleError("Recognition unavailable, invalid or uncertain. Review the source manually."); return }
         const result = await response.json()
         onRecognized(result.data, files[0])
-      } catch (error) {
-        console.error("Failed to recognize invoice:", error)
+      } catch {
+        setSingleError("Recognition failed. Review the source manually.")
       } finally {
         setIsProcessing(false)
       }
@@ -149,15 +151,6 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
     }
   }
 
-  const confirmAll = () => {
-    const successItems = uploadItems.filter((item) => item.status === "success" && item.editData)
-    onBatchRecognized(successItems.map((item) => ({ data: item.editData!, file: item.file })))
-    uploadItems.forEach((item) => {
-      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl)
-    })
-    setUploadItems([])
-  }
-
   const clearAll = () => {
     uploadItems.forEach((item) => {
       if (item.previewUrl) URL.revokeObjectURL(item.previewUrl)
@@ -181,7 +174,7 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
         <input
           ref={cameraInputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           capture="environment"
           className="hidden"
           onChange={handleFileChange}
@@ -189,7 +182,7 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*,.pdf"
+          accept="image/jpeg,image/png,image/webp"
           multiple
           className="hidden"
           onChange={handleFileChange}
@@ -213,6 +206,7 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
         </Button>
       </div>
 
+      {singleError && <p role="alert" className="text-sm text-destructive">{singleError}</p>}
       {uploadItems.length > 0 && (
         <Card className="border-primary/20">
           <CardContent className="p-4 space-y-4">
@@ -407,7 +401,7 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
 
                         <div className="flex justify-end pt-2">
                           <Button size="sm" onClick={() => confirmItem(item)}>
-                            Save Invoice
+                            Review Invoice
                           </Button>
                         </div>
                       </div>
@@ -421,9 +415,6 @@ export function InvoiceUpload({ onRecognized, onBatchRecognized, isProcessing, s
               <div className="flex justify-between pt-2 border-t">
                 <Button variant="outline" size="sm" onClick={clearAll}>
                   Clear All
-                </Button>
-                <Button size="sm" onClick={confirmAll}>
-                  Save All ({successCount})
                 </Button>
               </div>
             )}

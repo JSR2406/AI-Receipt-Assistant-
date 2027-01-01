@@ -20,9 +20,10 @@ interface InvoiceFormProps {
   onSave: (data: InvoiceData, file?: File) => Promise<void>
   onCancel: () => void
   isEdit?: boolean
+  reviewOnly?: boolean
 }
 
-export function InvoiceForm({ data, file, previewUrl, onSave, onCancel, isEdit = false }: InvoiceFormProps) {
+export function InvoiceForm({ data, file, previewUrl, onSave, onCancel, isEdit = false, reviewOnly = false }: InvoiceFormProps) {
   const [formData, setFormData] = useState<InvoiceData>(data)
   const [isSaving, setIsSaving] = useState(false)
   const [imageError, setImageError] = useState(false)
@@ -30,6 +31,7 @@ export function InvoiceForm({ data, file, previewUrl, onSave, onCancel, isEdit =
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (reviewOnly) return
     setIsSaving(true)
     try {
       await onSave(formData, file)
@@ -39,7 +41,7 @@ export function InvoiceForm({ data, file, previewUrl, onSave, onCancel, isEdit =
   }
 
   const attachment = data.invoiceFile?.[0]
-  const displayUrl = previewUrl || attachment?.presignedUrl || attachment?.url
+  const displayUrl = previewUrl || attachment?.presignedUrl
 
   const fileName = file?.name || attachment?.name || ""
   const isPdf = fileName.toLowerCase().endsWith(".pdf") || file?.type === "application/pdf"
@@ -233,9 +235,9 @@ export function InvoiceForm({ data, file, previewUrl, onSave, onCancel, isEdit =
               <Button type="button" variant="outline" onClick={onCancel}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSaving} className="gap-2">
+              <Button type="submit" disabled={isSaving || reviewOnly} className="gap-2">
                 {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                Save
+                {reviewOnly ? "Saving disabled" : "Save"}
               </Button>
             </div>
           </form>

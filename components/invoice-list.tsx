@@ -502,7 +502,7 @@ export function InvoiceList({ invoices, selectedId, onSelect, onUpdate, onDelete
       ))}
 
       {previewFile && (
-        <FilePreview src={previewFile.src} type={previewFile.type} onClose={() => setPreviewFile(null)} />
+        <FilePreview src={previewFile.src} type={previewFile.type} alt="Invoice attachment preview" onClose={() => setPreviewFile(null)} />
       )}
     </div>
   )
